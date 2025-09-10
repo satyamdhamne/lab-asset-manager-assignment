@@ -1,0 +1,156 @@
+<div class="reservation-detail-container">
+  <!-- Loading Spinner -->
+  <div class="loading-container" *ngIf="isLoading">
+    <mat-spinner></mat-spinner>
+    <p>Loading reservation details...</p>
+  </div>
+
+  <!-- Reservation Details -->
+  <div *ngIf="!isLoading && reservation" class="reservation-detail-content">
+    <!-- Header -->
+    <div class="reservation-header">
+      <button mat-icon-button (click)="goBack()" class="back-button">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <div class="header-content">
+        <h1 class="reservation-title">Reservation #{{ reservation.id }}</h1>
+        <div class="reservation-badges">
+          <mat-chip [color]="getStatusColor(reservation.status)" selected>
+            {{ reservation.status | titlecase }}
+          </mat-chip>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button mat-button (click)="editReservation()" *ngIf="canEdit()">
+          <mat-icon>edit</mat-icon>
+          Edit
+        </button>
+        <button mat-button color="warn" (click)="cancelReservation()" *ngIf="canCancel()">
+          <mat-icon>cancel</mat-icon>
+          Cancel
+        </button>
+      </div>
+    </div>
+
+    <!-- Reservation Information Cards -->
+    <div class="reservation-cards">
+      <!-- Asset Information -->
+      <mat-card class="info-card">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon>inventory</mat-icon>
+            Asset Information
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="info-grid">
+            <div class="info-item">
+              <label>Asset Name</label>
+              <p>{{ reservation.asset?.name }}</p>
+            </div>
+            <div class="info-item">
+              <label>Category</label>
+              <p>{{ reservation.asset?.category }}</p>
+            </div>
+            <div class="info-item">
+              <label>Location</label>
+              <p>
+                <mat-icon class="location-icon">location_on</mat-icon>
+                {{ reservation.asset?.location }}
+              </p>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- User Information -->
+      <mat-card class="info-card">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon>person</mat-icon>
+            User Information
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="info-grid">
+            <div class="info-item">
+              <label>Name</label>
+              <p>{{ reservation.user?.firstName }} {{ reservation.user?.lastName }}</p>
+            </div>
+            <div class="info-item">
+              <label>Email</label>
+              <p>{{ reservation.user?.email }}</p>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Reservation Details -->
+      <mat-card class="info-card">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon>event</mat-icon>
+            Reservation Details
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="info-grid">
+            <div class="info-item">
+              <label>Start Date</label>
+              <p>{{ formatDate(reservation.startDate) }}</p>
+            </div>
+            <div class="info-item">
+              <label>End Date</label>
+              <p>{{ formatDate(reservation.endDate) }}</p>
+            </div>
+            <div class="info-item">
+              <label>Purpose</label>
+              <p>{{ reservation.purpose }}</p>
+            </div>
+            <div class="info-item" *ngIf="reservation.notes">
+              <label>Notes</label>
+              <p>{{ reservation.notes }}</p>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- System Information -->
+      <mat-card class="info-card">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon>settings</mat-icon>
+            System Information
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="info-grid">
+            <div class="info-item">
+              <label>Reservation ID</label>
+              <p>{{ reservation.id }}</p>
+            </div>
+            <div class="info-item">
+              <label>Created</label>
+              <p>{{ formatDate(reservation.createdAt) }}</p>
+            </div>
+            <div class="info-item">
+              <label>Last Updated</label>
+              <p>{{ formatDate(reservation.updatedAt) }}</p>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="!isLoading && !reservation" class="error-container">
+    <mat-icon>error</mat-icon>
+    <h3>Reservation not found</h3>
+    <p>The requested reservation could not be found.</p>
+    <button mat-raised-button color="primary" (click)="goBack()">
+      <mat-icon>arrow_back</mat-icon>
+      Back to Reservations
+    </button>
+  </div>
+</div>

@@ -1,0 +1,190 @@
+<div class="reservation-list-container">
+  <mat-card class="reservation-list-card">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon class="title-icon">event</mat-icon>
+        Reservation Management
+      </mat-card-title>
+      <mat-card-subtitle>
+        {{ isAdmin ? 'Manage all laboratory reservations' : 'View your reservations' }}
+      </mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <!-- Filters -->
+      <div class="filters-section">
+        <form [formGroup]="filterForm" class="filters-form">
+          <div class="filter-row">
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Search</mat-label>
+              <input matInput formControlName="search" placeholder="Search by asset, user, or purpose">
+              <mat-icon matSuffix>search</mat-icon>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="filter-field">
+              <mat-label>Status</mat-label>
+              <mat-select formControlName="status">
+                <mat-option value="">All Statuses</mat-option>
+                <mat-option *ngFor="let status of statuses" [value]="status">
+                  {{ status | titlecase }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="filter-field">
+              <mat-label>Start Date</mat-label>
+              <input matInput [matDatepicker]="startPicker" formControlName="startDate">
+              <mat-datepicker-toggle matSuffix [for]="startPicker"></mat-datepicker-toggle>
+              <mat-datepicker #startPicker></mat-datepicker>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="filter-field">
+              <mat-label>End Date</mat-label>
+              <input matInput [matDatepicker]="endPicker" formControlName="endDate">
+              <mat-datepicker-toggle matSuffix [for]="endPicker"></mat-datepicker-toggle>
+              <mat-datepicker #endPicker></mat-datepicker>
+            </mat-form-field>
+
+            <button mat-button type="button" (click)="clearFilters()" class="clear-filters-btn">
+              <mat-icon>clear</mat-icon>
+              Clear
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Actions -->
+      <div class="actions-section">
+        <button mat-raised-button color="primary" (click)="addReservation()">
+          <mat-icon>add</mat-icon>
+          New Reservation
+        </button>
+        
+        <!-- Admin Actions -->
+        <button mat-raised-button class="padding-10" color="accent" (click)="triggerStatusUpdate()" *ngIf="isAdmin" [disabled]="isLoading">
+          <mat-icon>refresh</mat-icon>
+          Update Statuses
+        </button>
+      </div>
+
+      <!-- Loading Spinner -->
+      <div class="loading-container" *ngIf="isLoading">
+        <mat-spinner></mat-spinner>
+        <p>Loading reservations...</p>
+      </div>
+
+      <!-- Reservations Table -->
+      <div class="table-container" *ngIf="!isLoading">
+        <table mat-table [dataSource]="getPaginatedReservations()" matSort (matSortChange)="onSortChange($event)" class="reservations-table">
+          <!-- Asset Column -->
+          <ng-container matColumnDef="asset">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Asset</th>
+            <td mat-cell *matCellDef="let reservation">
+              <div class="asset-info">
+                <strong>{{ reservation.asset?.name }}</strong>
+                <span class="asset-location">{{ reservation.asset?.location }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- User Column -->
+          <ng-container matColumnDef="user">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>User</th>
+            <td mat-cell *matCellDef="let reservation">
+              <div class="user-info">
+                <strong>{{ reservation.user?.firstName }} {{ reservation.user?.lastName }}</strong>
+                <span class="user-email">{{ reservation.user?.email }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Start Date Column -->
+          <ng-container matColumnDef="startDate">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Start Date</th>
+            <td mat-cell *matCellDef="let reservation">
+              {{ formatDate(reservation.startDate) }}
+            </td>
+          </ng-container>
+
+          <!-- End Date Column -->
+          <ng-container matColumnDef="endDate">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>End Date</th>
+            <td mat-cell *matCellDef="let reservation">
+              {{ formatDate(reservation.endDate) }}
+            </td>
+          </ng-container>
+
+          <!-- Status Column -->
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+            <td mat-cell *matCellDef="let reservation">
+              <mat-chip [color]="getStatusColor(reservation.status)" selected>
+                {{ reservation.status | titlecase }}
+              </mat-chip>
+            </td>
+          </ng-container>
+
+          <!-- Purpose Column -->
+          <ng-container matColumnDef="purpose">
+            <th mat-header-cell *matHeaderCellDef>Purpose</th>
+            <td mat-cell *matCellDef="let reservation">
+              <div class="purpose-text">
+                {{ reservation.purpose }}
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Actions Column -->
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Actions</th>
+            <td mat-cell *matCellDef="let reservation">
+              <div class="action-buttons">
+                <button mat-icon-button (click)="viewReservation(reservation)" matTooltip="View Details">
+                  <mat-icon>visibility</mat-icon>
+                </button>
+                <button mat-icon-button (click)="editReservation(reservation)" *ngIf="canEdit(reservation)" matTooltip="Edit Reservation">
+                  <mat-icon>edit</mat-icon>
+                </button>
+                <button mat-icon-button (click)="cancelReservation(reservation)" *ngIf="canCancel(reservation)" matTooltip="Cancel Reservation" color="warn">
+                  <mat-icon>close</mat-icon>
+                </button>
+                
+                <!-- Admin Actions -->
+                <button mat-icon-button (click)="approveReservation(reservation)" *ngIf="canApprove(reservation)" matTooltip="Approve Reservation" color="primary">
+                  <mat-icon>check_circle</mat-icon>
+                </button>
+                <button mat-icon-button (click)="rejectReservation(reservation)" *ngIf="canReject(reservation)" matTooltip="Reject Reservation" color="warn">
+                  <mat-icon>block</mat-icon>
+                </button>
+                <button mat-icon-button (click)="completeReservation(reservation)" *ngIf="canComplete(reservation)" matTooltip="Complete Reservation" color="accent">
+                  <mat-icon>done_all</mat-icon>
+                </button>
+              </div>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="reservation-row"></tr>
+        </table>
+
+        <!-- No Data Message -->
+        <div class="no-data" *ngIf="filteredReservations.length === 0">
+          <mat-icon>event_busy</mat-icon>
+          <h3>No reservations found</h3>
+          <p>Try adjusting your search criteria or create a new reservation.</p>
+        </div>
+      </div>
+
+      <!-- Pagination -->
+      <mat-paginator
+        *ngIf="!isLoading && filteredReservations.length > 0"
+        [length]="totalItems"
+        [pageSize]="pageSize"
+        [pageIndex]="pageIndex"
+        [pageSizeOptions]="[5, 10, 25, 50]"
+        (page)="onPageChange($event)"
+        showFirstLastButtons>
+      </mat-paginator>
+    </mat-card-content>
+  </mat-card>
+</div>

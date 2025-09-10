@@ -1,0 +1,169 @@
+.reservation-form-container {
+  padding: 24px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.reservation-form-card {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  border-radius: 12px;
+
+  mat-card-header {
+    margin-bottom: 24px;
+
+    .form-icon {
+      font-size: 2rem;
+      margin-right: 12px;
+      color: #1976d2;
+    }
+
+    mat-card-title {
+      display: flex;
+      align-items: center;
+      font-size: 1.75rem;
+      font-weight: 500;
+      color: #333;
+    }
+
+    mat-card-subtitle {
+      color: #666;
+      margin-top: 8px;
+    }
+  }
+}
+
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px;
+  color: #666;
+
+  mat-spinner {
+    margin-bottom: 16px;
+  }
+}
+
+.reservation-form {
+  .form-section {
+    margin-bottom: 32px;
+    padding: 24px;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    border: 1px solid #e9ecef;
+
+    .section-title {
+      margin: 0 0 20px 0;
+      font-size: 1.25rem;
+      font-weight: 500;
+      color: #333;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+
+      &::before {
+        content: '';
+        width: 4px;
+        height: 20px;
+        background-color: #1976d2;
+        border-radius: 2px;
+      }
+    }
+
+    .form-row {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 16px;
+
+      .full-width {
+        flex: 1;
+      }
+
+      .half-width {
+        flex: 1;
+      }
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+
+    mat-form-field {
+      width: 100%;
+
+      textarea {
+        resize: vertical;
+        min-height: 80px;
+      }
+    }
+  }
+
+  .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 16px;
+    padding: 24px 0;
+    border-top: 1px solid #e0e0e0;
+
+    .cancel-button {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #666;
+    }
+
+    .submit-button {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 180px;
+      height: 48px;
+      font-size: 1rem;
+      font-weight: 500;
+    }
+  }
+}
+
+// Mobile responsiveness
+@media (max-width: 768px) {
+  .reservation-form-container {
+    padding: 16px;
+  }
+
+  .reservation-form {
+    .form-section {
+      padding: 16px;
+
+      .form-row {
+        flex-direction: column;
+        gap: 16px;
+
+        .half-width {
+          width: 100%;
+        }
+      }
+    }
+
+    .form-actions {
+      flex-direction: column;
+      gap: 12px;
+
+      .cancel-button,
+      .submit-button {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .reservation-form-card {
+    mat-card-header {
+      mat-card-title {
+        font-size: 1.5rem;
+      }
+    }
+  }
+}

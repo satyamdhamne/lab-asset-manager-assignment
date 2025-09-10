@@ -1,0 +1,111 @@
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+
+  .navbar-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    color: white;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 1.2rem;
+
+    mat-icon {
+      font-size: 1.5rem;
+    }
+
+    &:hover {
+      opacity: 0.8;
+    }
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 8px;
+
+    a {
+      color: white;
+      text-decoration: none;
+
+      &.active {
+        background-color: rgba(255, 255, 255, 0.1);
+      }
+
+      &:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+      }
+    }
+  }
+
+  .user-menu {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    .user-button {
+      color: white;
+    }
+  }
+}
+
+.user-info {
+  padding: 16px;
+  min-width: 200px;
+
+  .user-name {
+    font-weight: 500;
+    font-size: 1rem;
+  }
+
+  .user-email {
+    color: rgba(0, 0, 0, 0.6);
+    font-size: 0.875rem;
+    margin-top: 4px;
+  }
+
+  .user-role {
+    color: #1976d2;
+    font-size: 0.75rem;
+    font-weight: 500;
+    margin-top: 4px;
+  }
+}
+
+// Mobile responsiveness
+@media (max-width: 768px) {
+  .navbar {
+    .navbar-content {
+      padding: 0 8px;
+    }
+
+    .brand {
+      font-size: 1rem;
+
+      span {
+        display: none;
+      }
+    }
+
+    .nav-links {
+      display: none;
+    }
+
+    .user-menu {
+      gap: 4px;
+    }
+  }
+}
